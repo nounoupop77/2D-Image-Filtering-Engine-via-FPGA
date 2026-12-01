@@ -1,0 +1,31 @@
+# ================= Vivado 自動生成(隨時可重建,不入庫)=================
+*.runs/
+*.cache/
+*.hw/
+*.sim/
+*.Xil/
+ip_user_files/
+xsim.dir/
+
+# 日誌與暫存
+*.jou
+*.log
+*.str
+*.wdb
+*.pb
+*.backup.jou
+
+# ================= 編輯器 / 系統垃圾 =================
+*.bak
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ================= Node(docx 生成腳本用過)=================
+node_modules/
+
+# ================= Python(golden model)=================
+__pycache__/
+*.pyc
+.venv/
