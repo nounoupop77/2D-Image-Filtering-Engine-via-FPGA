@@ -4,7 +4,7 @@
 *.hw/
 *.sim/
 *.Xil/
-ip_user_files/
+*.ip_user_files/
 xsim.dir/
 
 # 日誌與暫存
