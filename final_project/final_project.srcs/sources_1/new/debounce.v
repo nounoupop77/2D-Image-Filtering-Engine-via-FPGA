@@ -20,10 +20,11 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module debounce(
-    input clk,
-    input btn_in,
-    output btn_pulse,
-    output btn_clean
+module debounce #(
+    parameter DEBOUNCE_LIMIT = 1000000)( //frequency=100M Hz, clock cycle = 10 ns, 10 ms is an empirical value for a button, there are 0.01*100M = 1000000 beat 
+    input wire clk,
+    input wire btn_in,
+    output wire btn_pulse,
+    output reg btn_clean
     );
 endmodule
