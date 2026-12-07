@@ -37,7 +37,7 @@ module kernel_rom(
     begin
         case(kernel_index)
             //sobel-x, the value of k(s) are: -1, 0, +1 / -2, 0, +2 / -1, 0, +1
-            3'b000: 
+            3'b001: 
             begin
                 k0 = -1;
                 k1 = 0;
@@ -50,7 +50,7 @@ module kernel_rom(
                 k8 = 1;
             end
             //sobel-y, the value of k(s) are: -1, -2, -1 / 0, 0, 0 / +1, +2, +1, sobel-x rotates 90 degree 
-            3'b001:
+            3'b010:
             begin
                 k0 = -1;
                 k1 = -2;
@@ -63,7 +63,7 @@ module kernel_rom(
                 k8 = 1;
             end
             //gaussian, the value of k(s) are: 1, 2, 1 / 2, 4, 2 / 1, 2, 1
-            3'b010:
+            3'b011:
             begin
                 k0 = 1;
                 k1 = 2;
@@ -76,7 +76,7 @@ module kernel_rom(
                 k8 = 1;
             end
             //sharpen, the value of k(s) are: 0, -1, 0 / -1, 5, -1 / 0, -1, 0
-            3'b011:
+            3'b100:
             begin
                 k0 = 0;
                 k1 = -1;
@@ -89,7 +89,7 @@ module kernel_rom(
                 k8 = 0;
             end
             //emboss, the value of k(s) are: -2, -1, 0 / -1, +1, +1 / 0, +1, +2
-            3'b100:
+            3'b101:
             begin
                 k0 = -2;
                 k1 = -1;
