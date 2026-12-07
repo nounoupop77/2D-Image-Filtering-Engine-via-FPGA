@@ -33,18 +33,18 @@ module seg_led(
     //kernel index: show 0-4
     //seg[6:0]: gfedcba, 0 means light on,1 means light off
     //an[3:0]: 0 means light on, 1 means light off
-    //0: fedcba, 7'b1000000; 1: bc, 7'b1111001; 2: gedba, 7'b0100100; 3:gdcba, 7'b0110000; 4: gfcb, 7'b0011001
+    //1: bc, 7'b1111001; 2: gedba, 7'b0100100; 3:gdcba, 7'b0110000; 4: gfcb, 7'b0011001; 5:gfdca, 7'b0010010
     //empty: -, g, 7'b0111111
     
     assign an = 4'b1110;
     
     always @(*) begin
         case (kernel_index)
-            3'b000: seg = 7'b1000000;
             3'b001: seg = 7'b1111001;
             3'b010: seg = 7'b0100100;
             3'b011: seg = 7'b0110000;
             3'b100: seg = 7'b0011001;
+            3'b101: seg = 7'b0010010;
             default: seg = 7'b0111111;
         endcase
     end
