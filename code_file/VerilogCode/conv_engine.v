@@ -55,11 +55,11 @@ module conv_engine(
     
     // Pipeline stage 2: Normalize + Saturate
     reg signed [17:0] sum_norm;
-    reg valid_d1;
+    reg valid_d1, valid_d2;
     
     always @(posedge clk) begin
         valid_d1 <= enable;
-        
+        valid_d2 <= valid_d1;
         // Normalization: must match the kernel ROM SW table
         // (001=Sobel-X, 010=Sobel-Y, 011=Gaussian, 100=Sharpen, 101=Emboss,
         //  101~111: default all-zero kernel)
@@ -70,8 +70,9 @@ module conv_engine(
     end
     
     // Final saturation to 0-255
+    
     always @(posedge clk) begin
-        out_valid <= valid_d1;
+        out_valid <= valid_d2;
         
         if (sum_norm > 255)
             pixel_out <= 8'd255;

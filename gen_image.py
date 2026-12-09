@@ -2,7 +2,7 @@ from PIL import Image
 import numpy as np
 
 # 1) 讀圖 -> 灰階 -> 縮放成 160x120(非 4:3 的照片會被拉伸,可接受)
-img = Image.open(r"D:\hwhwhwhw\4320_final_project\shared_file\PixPin_2026-12-08_00-35-57.jpg").convert("L").resize((160, 120))
+img = Image.open(r"D:\hwhwhwhw\4320_final_project\PixPin_2026-12-09_18-59-25.png").convert("L").resize((160, 120))
 a = np.array(img)                    # 120 列 x 160 行,值 0..255
 
 # 2) 逐像素寫 hex,列優先(row-major):addr = row*160 + col,共 19,200 行

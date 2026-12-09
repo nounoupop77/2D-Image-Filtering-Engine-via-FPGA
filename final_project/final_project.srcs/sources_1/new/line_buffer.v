@@ -26,9 +26,12 @@ module line_buffer(
     input wire enable,                  // Pixel valid
     input wire [7:0] pixel_in,
 
-    output wire [7:0] p00, p01, p02,          // 3x3 window (combinational)
-    output wire [7:0] p10, p11, p12,
-    output wire [7:0] p20, p21, p22,
+    //output wire [7:0] p00, p01, p02,          // 3x3 window (combinational)
+    //output wire [7:0] p10, p11, p12,
+    //output wire [7:0] p20, p21, p22,
+    output reg [7:0] p00, p01, p02,
+    output reg [7:0] p10, p11, p12,
+    output reg [7:0] p20, p21, p22,
     output reg window_valid
 );
     localparam WIDTH = 160;
@@ -72,6 +75,10 @@ module line_buffer(
             t2 <= line2[col_cur];      // row y-2 at this column
             line2[col_cur] <= line1[col_cur];  // row y-1 moves down (unshifted!)
             line1[col_cur] <= pixel_in;        // current row stored at its own column
+            
+            p00 <= t0; p01 <= t1; p02 <= t2;
+            p10 <= s0; p11 <= s1; p12 <= s2;
+            p20 <= r0; p21 <= r1; p22 <= r2;
 
             // counters advance to the pixel this edge just registered
             if (col_cnt == WIDTH - 1) begin
@@ -80,12 +87,11 @@ module line_buffer(
                     row_cnt <= 0;
                 else
                     row_cnt <= row_cnt + 1;
-                window_valid <= (row_cnt >= 2);  // next center = col 0: window crosses the border
             end else begin
                 col_cnt <= col_cnt + 1;
-                window_valid <= (row_cnt >= 2) && (col_cnt >= 2);
-                // next center col = col_cnt+1; window fully interior when >= 2
             end
+                window_valid <= (row_cnt >= 2) && ((col_cnt >= 3) || (col_cnt == 0));
+                // next center col = col_cnt+1; window fully interior when >= 2
         end
 
         else begin
@@ -95,8 +101,8 @@ module line_buffer(
 
     // window outputs are COMBINATIONAL from the shift registers:
     // after each edge they show the window of the pixel just registered
-    assign p00 = t0; assign p01 = t1; assign p02 = t2;
-    assign p10 = s0; assign p11 = s1; assign p12 = s2;
-    assign p20 = r0; assign p21 = r1; assign p22 = r2;
+//    assign p00 = t0; assign p01 = t1; assign p02 = t2;
+//    assign p10 = s0; assign p11 = s1; assign p12 = s2;
+//    assign p20 = r0; assign p21 = r1; assign p22 = r2;
 
 endmodule

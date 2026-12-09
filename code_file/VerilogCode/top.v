@@ -137,17 +137,28 @@ module top(
     reg busy = 0;
     reg done = 0;
     wire in_frame = (state == PROCESS);
-    reg [14:0] waddr = 15'd161;
+    //reg [14:0] waddr = 15'd161;
     // Address generation for processing
-    assign lb_enable = (state == PROCESS);
+    assign lb_enable = (state == PROCESS)&& (pixel_cnt != 15'd0);
     assign lb_pixel_in = dout_src_a;
     
     assign addr_src_a = pixel_cnt;
     
-    assign we_filt = conv_valid && in_frame;
+    assign we_filt = conv_valid;
     //assign addr_filt_a = (pixel_cnt >= 15'd322) ? (pixel_cnt - 15'd322) : 15'd0;         // Delay compensation (#322 have to be measured and changed)??
-    assign addr_filt_a = waddr;
+    //assign addr_filt_a = waddr;
     assign din_filt = conv_out;
+    
+    reg [14:0] a1, a2, a3, a4, a5, a6;
+    always @(posedge clk) begin
+        a1 <= addr_src_a;
+        a2 <= a1;
+        a3 <= a2;
+        a4 <= a3;
+        a5 <= a4;
+        a6 <= a5;
+    end
+    assign addr_filt_a = a6 - 15'd161;
     
     always @(posedge clk) begin
         if (reset_pulse) begin
@@ -169,7 +180,7 @@ module top(
                 end
                 
                 PROCESS: begin
-                    if (pixel_cnt == 15'd19199) begin
+                    if (pixel_cnt == 15'd19201) begin //run 19200 pix
                         state <= DONE;
                         busy <= 0;
                         done <= 1;
@@ -188,13 +199,6 @@ module top(
                 default: state <= IDLE;
             endcase
         end
-    end
-    
-    always @(posedge clk) begin
-        if (reset_pulse || start_pulse)
-            waddr <= 15'd161;
-        else if (we_filt)
-            waddr <= (waddr == 15'd19199) ? 15'd161 : waddr + 15'd1;
     end
     
     // VGA Controller
