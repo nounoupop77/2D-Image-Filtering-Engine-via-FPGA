@@ -48,7 +48,8 @@ module vga_controller(
         else
             clk_div <= clk_div + 1;
     end
-    wire pix_clk = clk_div[1];          // 25 MHz
+    wire pix_clk = &clk_div;            // 2'b11: one enable pulse every 4 clks = 25 MHz
+                                        // (clk_div[1] alone is high 2 of every 4 clks = 50 MHz, wrong!)
     
     // VGA timing (640x480 @ 60 Hz)
     localparam H_VISIBLE = 640;
@@ -132,10 +133,13 @@ module vga_controller(
         if (pix_clk) begin
             if (!active || !in_image) begin
                 pixel <= 8'd0;                      // Black border
-            end else if (left_half) begin
-                pixel <= src_data;                  // Original image
             end else begin
-                pixel <= filt_data;                 // Filtered image
+                case (disp_mode)
+                    2'b00: pixel <= left_half ? src_data  : filt_data;  // origianl pic and result
+                    2'b01: pixel <= src_data;                           // whole original
+                    2'b10: pixel <= filt_data;                          // whole result
+                    default: pixel <= 8'd0;                             // all black
+                endcase
             end
         end
     end

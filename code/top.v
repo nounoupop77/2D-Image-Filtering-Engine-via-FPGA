@@ -22,26 +22,26 @@
 
 module top(
     // Clock & Reset
-    input wire clk,                 // 100 MHz
-    input wire btnC,                // Start button for processing
-    input wire btnR,                // Reset button (optional)
+    input wire clk, // 100 MHz
+    input wire btnC, // Start button for processing
+    input wire btnU, // Reset button (optional)
     
     // Switches
-    input wire [2:0] sw,            // Kernel selection (SW[2:0])
+    input wire [4:0] sw, // Kernel selection (SW[2:0]) + display mode selection (SW[4:3])
     
     // VGA
-    output wire [3:0] vgaRed,       // 4-bit color signals to VGA connector
+    output wire [3:0] vgaRed, // 4-bit color signals to VGA connector
     output wire [3:0] vgaGreen,
     output wire [3:0] vgaBlue,
-    output wire       hsync,        // Horizaontal sync
-    output wire       vsync,        // Vertical sunc
+    output wire hsync, // Horizaontal sync
+    output wire vsync, // Vertical sunc
     
     // 7-segment
-    output wire [6:0] seg,          // Display segments
-    output wire [3:0] an,           // Digit select (anode)
+    output wire [6:0] seg, // Display segments
+    output wire [3:0] an, // Digit select (anode)
     
     // LEDs
-    output wire [15:0] led
+    output wire [4:0] led //FSM state, status
     );
     
     // Debounce
@@ -57,55 +57,47 @@ module top(
     
     debounce u_db_reset (
         .clk (clk),
-        .btn_in (btnR),
+        .btn_in (btnU),
         .btn_clean (reset_clean),
         .btn_pulse (reset_pulse)
     );
     
+    reg [2:0] kernel_reg = 3'd1;    // reset value: 001 = Sobel-X, instead of sw
+    
     // Kernel ROM
-    wire signed [7:0] k00, k01, k02, k10, k11, k12, k20, k21, k22;
+    wire signed [7:0] k0,k1,k2,k3,k4,k5,k6,k7,k8;
 
     kernel_rom u_kernel (
-        .kernel_sel (sw),
-        .k00 (k00), .k01 (k01), .k02 (k02),
-        .k10 (k10), .k11 (k11), .k12 (k12),
-        .k20 (k20), .k21 (k21), .k22 (k22)
+        .kernel_index (kernel_reg),
+        .k0(k0), .k1(k1), .k2(k2),
+        .k3(k3), .k4(k4), .k5(k5),
+        .k6(k6), .k7(k7), .k8(k8)
     );
     
-    // Frame Buffers (Source + Filtered)
-    wire        we_src, we_filt;
+    wire we_filt;
     wire [14:0] addr_src_a, addr_filt_a;
-    wire [7:0]  din_src, din_filt;
-    wire [7:0]  dout_src_a, dout_filt_a;
-
+    wire [7:0] din_filt;
+    wire [7:0] dout_src_a, dout_filt_a;
     wire [14:0] addr_src_b, addr_filt_b;
-    wire [7:0]  dout_src_b, dout_filt_b;
+    wire [7:0] dout_src_b, dout_filt_b;
 
-    frame_buffer u_src_buf (
+    frame_buffer #(.INIT_FILE("image.mem")) u_src_buf (
         .clk (clk),
-        .we_a (we_src),
-        .addr_a (addr_src_a),
-        .din_a (din_src),
-        .dout_a (dout_src_a),
-        .addr_b (addr_src_b),
-        .dout_b (dout_src_b)
+        .a (1'b0),   .addr_a (addr_src_a), .in_a (8'h00), .out_a (dout_src_a),
+        .b (1'b0),   .addr_b (addr_src_b), .in_b (8'h00), .out_b (dout_src_b)
     );
-
-    frame_buffer u_filt_buf (
+    
+    frame_buffer #(.INIT_FILE("NONE")) u_filt_buf (
         .clk (clk),
-        .we_a (we_filt),
-        .addr_a (addr_filt_a),
-        .din_a (din_filt),
-        .dout_a (dout_filt_a),
-        .addr_b (addr_filt_b),
-        .dout_b (dout_filt_b)
+        .a (we_filt), .addr_a (addr_filt_a), .in_a (din_filt), .out_a (dout_filt_a),
+        .b (1'b0),    .addr_b (addr_filt_b), .in_b (8'h00), .out_b (dout_filt_b)
     );
     
     // Line Buffer + Convolution Engine
-    wire        lb_enable;
-    wire [7:0]  lb_pixel_in;
-    wire [7:0]  p00,p01,p02,p10,p11,p12,p20,p21,p22;
-    wire        window_valid;
+    wire lb_enable;
+    wire [7:0] lb_pixel_in;
+    wire [7:0] p00,p01,p02,p10,p11,p12,p20,p21,p22;
+    wire window_valid;
 
     line_buffer u_linebuf (
         .clk (clk),
@@ -118,8 +110,8 @@ module top(
         .window_valid (window_valid)
     );
 
-    wire [7:0]  conv_out;
-    wire        conv_valid;
+    wire [7:0] conv_out;
+    wire conv_valid;
 
     conv_engine u_conv (
         .clk (clk),
@@ -127,10 +119,10 @@ module top(
         .p00 (p00), .p01 (p01), .p02 (p02),
         .p10 (p10), .p11 (p11), .p12 (p12),
         .p20 (p20), .p21 (p21), .p22 (p22),
-        .k00 (k00), .k01 (k01), .k02 (k02),
-        .k10 (k10), .k11 (k11), .k12 (k12),
-        .k20 (k20), .k21 (k21), .k22 (k22),
-        .kernel_sel (sw),
+        .k00(k0),  .k01(k1),  .k02(k2),
+        .k10(k3),  .k11(k4),  .k12(k5),
+        .k20(k6),  .k21(k7),  .k22(k8),
+        .kernel_sel(kernel_reg),
         .pixel_out (conv_out),
         .out_valid (conv_valid)
     );
@@ -142,20 +134,31 @@ module top(
     
     reg [3:0] state = IDLE;
     reg [14:0] pixel_cnt = 0;                           // 0-19199
-    reg        busy = 0;
-    reg        done = 0;
-    
+    reg busy = 0;
+    reg done = 0;
+    wire in_frame = (state == PROCESS);
+    //reg [14:0] waddr = 15'd161;
     // Address generation for processing
-    assign lb_enable = (state == PROCESS);
+    assign lb_enable = (state == PROCESS)&& (pixel_cnt != 15'd0);
     assign lb_pixel_in = dout_src_a;
     
-    assign we_src = 1'b0;                               // Source is read-only during processing
     assign addr_src_a = pixel_cnt;
-    assign din_src = 8'd0;
     
     assign we_filt = conv_valid;
-    assign addr_filt_a = (pixel_cnt >= 15'd322) ? (pixel_cnt - 15'd322) : 15'd0;         // Delay compensation (#322 have to be measured and changed)
+    //assign addr_filt_a = (pixel_cnt >= 15'd322) ? (pixel_cnt - 15'd322) : 15'd0;         // Delay compensation (#322 have to be measured and changed)??
+    //assign addr_filt_a = waddr;
     assign din_filt = conv_out;
+    
+    reg [14:0] a1, a2, a3, a4, a5, a6;
+    always @(posedge clk) begin
+        a1 <= addr_src_a;
+        a2 <= a1;
+        a3 <= a2;
+        a4 <= a3;
+        a5 <= a4;
+        a6 <= a5;
+    end
+    assign addr_filt_a = a6 - 15'd161;
     
     always @(posedge clk) begin
         if (reset_pulse) begin
@@ -172,11 +175,12 @@ module top(
                         pixel_cnt <= 0;
                         busy <= 1;
                         done <= 0;
+                        kernel_reg <= sw;
                     end
                 end
                 
                 PROCESS: begin
-                    if (pixel_cnt == 15'd19199) begin
+                    if (pixel_cnt == 15'd19201) begin //run 19200 pix
                         state <= DONE;
                         busy <= 0;
                         done <= 1;
@@ -205,7 +209,7 @@ module top(
         .src_data (dout_src_b),
         .filt_addr (addr_filt_b),
         .filt_data (dout_filt_b),
-        .disp_mode (2'b00),                 // side-by-side
+        .disp_mode (sw[4:3]),                 // side-by-side
         .vga_r (vgaRed),
         .vga_g (vgaGreen),
         .vga_b (vgaBlue),
@@ -216,13 +220,14 @@ module top(
     // 7-segment + LEDs
     seg_led u_segled (
         .clk (clk),
-        .kernel_sel (sw),
+        .kernel_index(kernel_reg),
         .busy (busy),
         .done (done),
-        .fsm_state (state),
+        //.fsm_state (state),
         .seg (seg),
         .an (an),
-        .led (led)
+        .led (led[4:0])
     );
     
 endmodule
+
