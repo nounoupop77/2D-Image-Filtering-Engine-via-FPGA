@@ -138,27 +138,58 @@ module top(
     reg done = 0;
     wire in_frame = (state == PROCESS);
     //reg [14:0] waddr = 15'd161;
-    // Address generation for processing
-    assign lb_enable = (state == PROCESS)&& (pixel_cnt != 15'd0);
+    
+//    // Address generation for processing
+//    assign lb_enable = (state == PROCESS) && (pixel_cnt != 15'd0);
+//    assign lb_pixel_in = dout_src_a;
+    
+//    assign addr_src_a = pixel_cnt;
+    
+//    assign we_filt = conv_valid;
+//    //assign addr_filt_a = (pixel_cnt >= 15'd322) ? (pixel_cnt - 15'd322) : 15'd0;         // Delay compensation (#322 have to be measured and changed)??
+//    //assign addr_filt_a = waddr;
+//    assign din_filt = conv_out;
+    
+//    reg [14:0] a1, a2, a3, a4, a5, a6;
+//    always @(posedge clk) begin
+//        a1 <= addr_src_a;
+//        a2 <= a1;
+//        a3 <= a2;
+//        a4 <= a3;
+//        a5 <= a4;
+//        a6 <= a5;
+//    end
+//    assign addr_filt_a = a6 - 15'd161;  
+
+    // Address generation & Write control (updated part)
+    reg [14:0] write_addr  = 0;
+    reg        writing     = 0;
+    
+    assign lb_enable   = (state == PROCESS);
     assign lb_pixel_in = dout_src_a;
+    assign addr_src_a  = pixel_cnt;
     
-    assign addr_src_a = pixel_cnt;
+    assign we_filt     = conv_valid && writing;
+    assign addr_filt_a = write_addr;
+    assign din_filt    = conv_out;
     
-    assign we_filt = conv_valid;
-    //assign addr_filt_a = (pixel_cnt >= 15'd322) ? (pixel_cnt - 15'd322) : 15'd0;         // Delay compensation (#322 have to be measured and changed)??
-    //assign addr_filt_a = waddr;
-    assign din_filt = conv_out;
-    
-    reg [14:0] a1, a2, a3, a4, a5, a6;
+    // Write address control
     always @(posedge clk) begin
-        a1 <= addr_src_a;
-        a2 <= a1;
-        a3 <= a2;
-        a4 <= a3;
-        a5 <= a4;
-        a6 <= a5;
+        if (reset_pulse || start_pulse) begin
+            write_addr <= 0;
+            writing    <= 0;
+        end
+        else if (conv_valid) begin
+            if (!writing) begin
+                // First valid pixel: enable writing and stay at address 0
+                writing    <= 1;
+                write_addr <= 0;
+            end
+            else if (write_addr < 15'd19199) begin
+                write_addr <= write_addr + 1;
+            end
+        end
     end
-    assign addr_filt_a = a6 - 15'd161;
     
     always @(posedge clk) begin
         if (reset_pulse) begin
@@ -175,12 +206,12 @@ module top(
                         pixel_cnt <= 0;
                         busy <= 1;
                         done <= 0;
-                        kernel_reg <= sw;
+                        kernel_reg <= sw[2:0];
                     end
                 end
                 
                 PROCESS: begin
-                    if (pixel_cnt == 15'd19201) begin //run 19200 pix
+                    if (pixel_cnt == 15'd19199) begin //run 19200 pix
                         state <= DONE;
                         busy <= 0;
                         done <= 1;
