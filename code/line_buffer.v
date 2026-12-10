@@ -90,7 +90,8 @@ module line_buffer(
             end else begin
                 col_cnt <= col_cnt + 1;
             end
-                window_valid <= (row_cnt >= 2) && ((col_cnt >= 3) || (col_cnt == 0));
+                window_valid <= (row_cnt >= 2);
+                //window_valid <= (row_cnt >= 2) && ((col_cnt >= 3) || (col_cnt == 0));
                 // next center col = col_cnt+1; window fully interior when >= 2
         end
 
