@@ -3,7 +3,7 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 01.12.2026 15:52:26
+// Create Date: 2026/12/07 18:03:26
 // Design Name: 
 // Module Name: conv_engine
 // Project Name: 
@@ -37,8 +37,8 @@ module conv_engine(
     // Kernel selection for normalization
     input wire [2:0] kernel_sel,
     
-    output reg [7:0] pixel_out,                 // Final filtered 8-bit pixel (after multiply-add + saturation)
-    output reg       out_valid
+    output reg [7:0] pixel_out, // Final filtered 8-bit pixel (after multiply-add + saturation)
+    output reg out_valid
     );
     
     // Intermediate sum (wider bit width)
@@ -55,22 +55,24 @@ module conv_engine(
     
     // Pipeline stage 2: Normalize + Saturate
     reg signed [17:0] sum_norm;
-    reg               valid_d1;
+    reg valid_d1, valid_d2;
     
     always @(posedge clk) begin
         valid_d1 <= enable;
-        
-        // Simple normalization for kernels that need it
+        valid_d2 <= valid_d1;
+        // Normalization: must match the kernel ROM SW table
+        // (001=Sobel-X, 010=Sobel-Y, 011=Gaussian, 100=Sharpen, 101=Emboss,
+        //  101~111: default all-zero kernel)
         case (kernel_sel)
-            3'd1: sum_norm <= sum >>> 4;                // Gaussian: ~divide by 16
-            3'd7: sum_norm <= sum / 9;                  // Box blur: divide by 9
+            3'd3: sum_norm <= sum >>> 4;                // Gaussian: coefficient sum = 16 -> shift right 4
             default: sum_norm <= sum;                   // Others: no division
         endcase
     end
     
     // Final saturation to 0-255
+    
     always @(posedge clk) begin
-        out_valid <= valid_d1;
+        out_valid <= valid_d2;
         
         if (sum_norm > 255)
             pixel_out <= 8'd255;

@@ -21,76 +21,34 @@
 
 
 module seg_led(
-    input wire       clk,
-    input wire [2:0] kernel_sel,
-    input wire       busy,                  // High when filter is processing a frame
-    input wire       done,                  // High when processing is finished
-    input wire [3:0] fsm_state,             // Current state of main FSM (for debug)
-    
-    output reg [6:0]  seg,                  // Segment pattern for active sigit
-    output reg [3:0]  an,                   // Current digit which is turned on
-    output reg [15:0] led
+    input wire clk,
+    input wire [2:0] kernel_index,
+    input wire busy,
+    input wire done,
+    output reg [6:0] seg,
+    output wire [3:0] an,
+    output wire [4:0] led
     );
     
-    // 7-segment patterns (active low for Basys3)
-    function [6:0] digit_to_seg;
-        input [3:0] d;
-        begin
-            case (d)
-                4'd0: digit_to_seg = 7'b1000000;   // 0
-                4'd1: digit_to_seg = 7'b1111001;   // 1
-                4'd2: digit_to_seg = 7'b0100100;   // 2
-                4'd3: digit_to_seg = 7'b0110000;   // 3
-                4'd4: digit_to_seg = 7'b0011001;   // 4
-                4'd5: digit_to_seg = 7'b0010010;   // 5
-                4'd6: digit_to_seg = 7'b0000010;   // 6
-                4'd7: digit_to_seg = 7'b1111000;   // 7
-                4'd8: digit_to_seg = 7'b0000000;   // 8
-                4'd9: digit_to_seg = 7'b0010000;   // 9
-                default: digit_to_seg = 7'b1111111;   // Blank
-            endcase
-        end
-    endfunction
+    //kernel index: show 0-4
+    //seg[6:0]: gfedcba, 0 means light on,1 means light off
+    //an[3:0]: 0 means light on, 1 means light off
+    //1: bc, 7'b1111001; 2: gedba, 7'b0100100; 3:gdcba, 7'b0110000; 4: gfcb, 7'b0011001; 5:gfdca, 7'b0010010
+    //empty: -, g, 7'b0111111
     
-    // Simple refresh counter for multiplexing
-    reg [16:0] refresh_counter = 0;
-    reg [1:0]  digit_select = 0;
+    assign an = 4'b1110;
     
-    always @(posedge clk) begin
-        refresh_counter <= refresh_counter + 1;
-        if (refresh_counter == 0)
-            digit_select <= digit_select + 1;
-    end
-    
-    // Display kernel number on the rightmost digit
     always @(*) begin
-        case (digit_select)
-            2'd0: begin
-                an = 4'b1110;               // Rightmost digit
-                seg = digit_to_seg({1'b0, kernel_sel});
-            end
-            2'd1: begin
-                an = 4'b1101;
-                seg = 7'b1111111;           // Blank for now
-            end
-            2'd3: begin
-                an = 4'b1011;
-                seg = 7'b1111111;
-            end
-            default: begin
-                an = 4'b0111;
-                seg = 7'b1111111;
-            end
+        case (kernel_index)
+            3'b001: seg = 7'b1111001;
+            3'b010: seg = 7'b0100100;
+            3'b011: seg = 7'b0110000;
+            3'b100: seg = 7'b0011001;
+            3'b101: seg = 7'b0010010;
+            default: seg = 7'b0111111;
         endcase
     end
     
-    // LED status
-    always @(*) begin
-        led = 16'b0;
-        led[2:0] = kernel_sel;             // Show selected kernel
-        led[4] = busy;                     // Processing
-        led[5] = done;                     // Finished
-        led[11:8] = fsm_state;             // Current FSM state (debug)
-    end
+    assign led = {3'b000, done, busy};
         
 endmodule

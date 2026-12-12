@@ -20,42 +20,44 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module debounce(
+module debounce #(
+    parameter DEBOUNCE_LIMIT = 1000000)( //frequency=100M Hz, clock cycle = 10 ns, 10 ms is an empirical value for a button, there are 0.01*100M = 1000000 beat 
     input wire clk,
-    input wire btn_in,              // Raw button
-    output reg btn_pulse,           // Single-cycle pulse on rising edge
-    output reg btn_clean            // Debounced level
+    input wire btn_in, //initial asynchronous signal
+    output reg btn_pulse, //event
+    output wire btn_clean//debounce
     );
     
-    // 2-FF synchronizer
-    reg btn_sync1, btn_sync2;
+    //register
+    reg sync1 = 1'b0; //the initial value for the last beat 
+    reg sync2 = 1'b0; // the sync1 value for the last beat 
+    reg stable = 1'b0; //current state
+    reg pre_stable = 1'b0; //current state for the last beat 
+    reg [19:0] count = 20'd0;
+    initial btn_pulse = 1'b0; 
+    
+    //synchronizer
     always @(posedge clk) begin
-        btn_sync1 <= btn_in;
-        btn_sync2 <= btn_sync1;
+        sync1 <= btn_in;
+        sync2 <= sync1;
     end
     
-    // Debounce counter (~10 ms at 100 MHz)
-    reg [19:0] counter = 0;
-    reg        btn_state = 0;
-    
-    localparam DEBOUNCE_MAX = 20'd1_000_000;        // 10 ms
-    
     always @(posedge clk) begin
-        if (btn_sync2 != btn_state) begin
-            counter <= counter + 1;
-            if (counter >= DEBOUNCE_MAX) begin
-                btn_state <= btn_sync2;
-                counter <= 0;
-            end
-        end else begin
-            counter <= 0;
+        if (sync2 != stable) begin //btn_in change: always or continous
+            count <= count + 20'd1; 
+            if (count == DEBOUNCE_LIMIT) begin //out the range of 10 ms --> continous
+                stable <=sync2;
+                count <= 20'd0; end
         end
+        else begin 
+            count <= 20'd0; end
     end
+
+    assign btn_clean = stable;
     
-    // Outputs
     always @(posedge clk) begin
-        btn_clean <= btn_state;
-        btn_pulse <= (btn_state && !btn_clean);         // Rising edge pulse
+        pre_stable <= stable;
+        btn_pulse <= (stable == 1'b1)&&(pre_stable == 1'b0);
     end
     
 endmodule

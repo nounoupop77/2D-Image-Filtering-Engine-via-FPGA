@@ -21,71 +21,99 @@
 
 
 module kernel_rom(
-    input wire        [2:0] kernel_sel,                // 3-bit value from switches
-    output reg signed [7:0] k00, k01, k02,             // 9 Coeddicients of the selected 3x3 kernel
-    output reg signed [7:0] k10, k11, k12,
-    output reg signed [7:0] k20, k21, k22
-    // Note: using signed 8-bit is better (can change to signed later)
+    input [2:0] kernel_index,
+    output reg signed [7:0] k0,
+    output reg signed [7:0] k1,
+    output reg signed [7:0] k2,
+    output reg signed [7:0] k3,
+    output reg signed [7:0] k4,
+    output reg signed [7:0] k5,
+    output reg signed [7:0] k6,
+    output reg signed [7:0] k7,
+    output reg signed [7:0] k8
     );
     
-    always @(*) begin
-        case (kernel_sel)
-            // 000: Identity (no filter)
-            3'b000: begin
-                k00 = 0; k01 = 0; k02 = 0;
-                k10 = 0; k11 = 1; k12 = 0;
-                k20 = 0; k21 = 0; k22 = 0;
+    always @(*)
+    begin
+        case(kernel_index)
+            //sobel-x, the value of k(s) are: -1, 0, +1 / -2, 0, +2 / -1, 0, +1
+            3'b001: 
+            begin
+                k0 = -1;
+                k1 = 0;
+                k2 = 1;
+                k3 = -2;
+                k4 = 0;
+                k5 = 2;
+                k6 = -1;
+                k7 = 0;
+                k8 = 1;
             end
-            
-            // 001: Gaussian Blur (approximate)
-            3'b001: begin
-                k00 = 1; k01 = 2; k02 = 1;
-                k10 = 2; k11 = 4; k12 = 2;
-                k20 = 1; k21 = 2; k22 = 1;
+            //sobel-y, the value of k(s) are: -1, -2, -1 / 0, 0, 0 / +1, +2, +1, sobel-x rotates 90 degree 
+            3'b010:
+            begin
+                k0 = -1;
+                k1 = -2;
+                k2 = -1;
+                k3 = 0;
+                k4 = 0;
+                k5 = 0;
+                k6 = 1;
+                k7 = 2;
+                k8 = 1;
             end
-            
-            // 010: Sharpen
-            3'b010: begin
-                k00 = 0; k01 = -1; k02 = 0;
-                k10 = -1; k11 = 5; k12 = -1;
-                k20 = 0; k21 = -1; k22 = 0;
+            //gaussian, the value of k(s) are: 1, 2, 1 / 2, 4, 2 / 1, 2, 1
+            3'b011:
+            begin
+                k0 = 1;
+                k1 = 2;
+                k2 = 1;
+                k3 = 2;
+                k4 = 4;
+                k5 = 2;
+                k6 = 1;
+                k7 = 2;
+                k8 = 1;
             end
-            
-            // 011: Sobel-X (vertical edges)
-            3'b011: begin
-                k00 = -1; k01 = 0; k02 = 1;
-                k10 = -2; k11 = 0; k12 = 2;
-                k20 = -1; k21 = 0; k22 = 1;
+            //sharpen, the value of k(s) are: 0, -1, 0 / -1, 5, -1 / 0, -1, 0
+            3'b100:
+            begin
+                k0 = 0;
+                k1 = -1;
+                k2 = 0;
+                k3 = -1;
+                k4 = 5;
+                k5 = -1;
+                k6 = 0;
+                k7 = -1;
+                k8 = 0;
             end
-            
-            // 101: Sobel-Y (horizontal edges)
-            3'b100: begin
-                k00 = -1; k01 = -2; k02 = -1;
-                k10 = 0; k11 = 0; k12 = 0;
-                k20 = 1; k21 = 2; k22 = 1;
+            //emboss, the value of k(s) are: -2, -1, 0 / -1, +1, +1 / 0, +1, +2
+            3'b101:
+            begin
+                k0 = -2;
+                k1 = -1;
+                k2 = 0;
+                k3 = -1;
+                k4 = 1;
+                k5 = 1;
+                k6 = 0;
+                k7 = 1;
+                k8 = 2;
             end
-            
-            // 101: Emboss
-            3'b101: begin
-                k00 = -2; k01 = -1; k02 = 0;
-                k10 = -1; k11 = 1; k12 = 1;
-                k20 = 0; k21 = 1; k22 = 2;
-            end
-            
-            // 110: Edge detect (simple Laplacian)
-            3'b110: begin
-                k00 = 0; k01 = -1; k02 = 0;
-                k10 = -1; k11 = 4; k12 = -1;
-                k20 = 0; k21 = -1; k22 = 0;
-            end
-            
-            // 111: Box blur
-            default: begin
-                k00 = 1; k01 = 1; k02 = 1;
-                k10 = 1; k11 = 1; k12 = 1;
-                k20 = 1; k21 = 1; k22 = 1;
+            //nothing change, the value of k(s) are all zero
+            default:
+            begin
+                k0 = 0;
+                k1 = 0;
+                k2 = 0;
+                k3 = 0;
+                k4 = 0;
+                k5 = 0;
+                k6 = 0;
+                k7 = 0;
+                k8 = 0;
             end
         endcase
     end
-    
 endmodule
