@@ -68,6 +68,7 @@ module top(
     wire signed [7:0] k0,k1,k2,k3,k4,k5,k6,k7,k8;
 
     kernel_rom u_kernel (
+        .clk (clk),
         .kernel_index (kernel_reg),
         .k0(k0), .k1(k1), .k2(k2),
         .k3(k3), .k4(k4), .k5(k5),
@@ -180,7 +181,7 @@ module top(
                 end
                 
                 PROCESS: begin
-                    if (pixel_cnt == 15'd19201) begin //run 19200 pix
+                    if (pixel_cnt == 15'd19200) begin //120 full rows: col_cnt wraps to 0 every run
                         state <= DONE;
                         busy <= 0;
                         done <= 1;

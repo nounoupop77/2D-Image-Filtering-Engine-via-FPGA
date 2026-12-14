@@ -22,11 +22,11 @@
 
 module frame_buffer #(parameter INIT_FILE = "NONE")(
     input wire clk,
-    input  wire a, //open port a or not
+    input  wire a, //open port a to write or not
     input  wire [14:0] addr_a,
     input  wire [7:0] in_a,
     output reg [7:0] out_a,
-    input  wire b, //open port b or not
+    input  wire b, //open port b to write or not
     input  wire [14:0] addr_b,
     input  wire [7:0] in_b,
     output reg [7:0] out_b

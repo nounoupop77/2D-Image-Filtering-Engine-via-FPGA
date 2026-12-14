@@ -53,7 +53,7 @@ module conv_engine(
         end
     end
     
-    // Pipeline stage 2: Normalize + Saturate
+    // Pipeline stage 2: Normalize
     reg signed [17:0] sum_norm;
     reg valid_d1, valid_d2;
     
@@ -62,7 +62,7 @@ module conv_engine(
         valid_d2 <= valid_d1;
         // Normalization: must match the kernel ROM SW table
         // (001=Sobel-X, 010=Sobel-Y, 011=Gaussian, 100=Sharpen, 101=Emboss,
-        //  101~111: default all-zero kernel)
+        //  000/110/111: default all-zero kernel)
         case (kernel_sel)
             3'd3: sum_norm <= sum >>> 4;                // Gaussian: coefficient sum = 16 -> shift right 4
             default: sum_norm <= sum;                   // Others: no division
