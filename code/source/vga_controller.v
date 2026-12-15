@@ -27,7 +27,7 @@ module vga_controller(
     output reg [14:0] src_addr,     // Address sent to original frame buffer
     input wire [7:0]  src_data,     // Pixel data from original buffer
     output reg [14:0] filt_addr,    // Address sent to filtered frame buffer
-    input wire [7:0] filt_data,     // Pixel data from filtered buffer
+    input wire [7:0]  filt_data,    // Pixel data from filtered buffer
     
     // Display control
     input wire [1:0] disp_mode,     // 00: original only, 01: filtered only, 10: side-by-side
@@ -40,7 +40,7 @@ module vga_controller(
     output reg       vsync
     );
     
-    // Generate 25 MHz pixel clock
+    // 1. Generate 25 MHz pixel clock
     reg [1:0] clk_div = 0;
     always @(posedge clk) begin
         if (rst)
@@ -49,9 +49,8 @@ module vga_controller(
             clk_div <= clk_div + 1;
     end
     wire pix_clk = &clk_div;            // 2'b11: one enable pulse every 4 clks = 25 MHz
-                                        // (clk_div[1] alone is high 2 of every 4 clks = 50 MHz, wrong!)
     
-    // VGA timing (640x480 @ 60 Hz)
+    // 2. VGA timing (640x480 @ 60 Hz)
     localparam H_VISIBLE = 640;
     localparam H_FRONT = 16;
     localparam H_SYNC = 96;
@@ -64,12 +63,12 @@ module vga_controller(
     localparam V_BACK = 33;
     localparam V_TOTAL = 525;
     
-    reg [9:0] h_cnt = 0;
-    reg [9:0] v_cnt = 0;
+    reg [9:0] h_cnt = 0;                            // hirizontal counter (0-799)
+    reg [9:0] v_cnt = 0;                            // vertical counter (0-524)
     
     always @(posedge clk) begin
         if (rst) begin
-            h_cnt <= 0;
+            h_cnt <= 0;                             
             v_cnt <= 0;
         end else if (pix_clk) begin
             if (h_cnt == H_TOTAL - 1) begin
@@ -84,6 +83,7 @@ module vga_controller(
         end
     end
     
+    // Active video region (inside the visible 640x480 area)
     wire h_active = (h_cnt < H_VISIBLE);
     wire v_active = (v_cnt < V_VISIBLE);
     wire active = h_active & v_active;
@@ -96,7 +96,7 @@ module vga_controller(
         end
     end
     
-    // Image scaling & Address generation
+    // 3. Image scaling & Address generation
     // Scale 160x120 -> 320x240 and place two images side-by-side
     wire [9:0] x = h_cnt;
     wire [9:0] y = v_cnt;
@@ -115,7 +115,7 @@ module vga_controller(
     
     wire in_image = (y < 240) && (img_x < 160) && (img_y < 120);
     
-    // Address = y * 160 + x
+    // Linear address = y * 160 + x
     wire [14:0] pixel_addr = img_y * 15'd160 + img_x;
     
     // Send addresses to the two frame buffers
@@ -129,6 +129,7 @@ module vga_controller(
     // Pixel output
     reg [7:0] pixel;
     
+    // 4. Select which pixel to display according to mode selection
     always @(posedge clk) begin
         if (pix_clk) begin
             if (!active || !in_image) begin
@@ -144,7 +145,7 @@ module vga_controller(
         end
     end
     
-    // Convert 8-bit grayscale to 4-bit RGB
+    // 5. Convert 8-bit grayscale to 4-bit RGB
     always @(posedge clk) begin
         if (pix_clk) begin
             if (active) begin

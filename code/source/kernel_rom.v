@@ -21,7 +21,7 @@
 
 
 module kernel_rom(
-    input [2:0] kernel_index,
+    input [2:0]             kernel_index,
     output reg signed [7:0] k0,
     output reg signed [7:0] k1,
     output reg signed [7:0] k2,
@@ -36,7 +36,7 @@ module kernel_rom(
     always @(*)
     begin
         case(kernel_index)
-            //sobel-x, the value of k(s) are: -1, 0, +1 / -2, 0, +2 / -1, 0, +1
+            // Sobel-x, the value of k(s) are: -1, 0, +1 / -2, 0, +2 / -1, 0, +1
             3'b001: 
             begin
                 k0 = -1;
@@ -49,7 +49,7 @@ module kernel_rom(
                 k7 = 0;
                 k8 = 1;
             end
-            //sobel-y, the value of k(s) are: -1, -2, -1 / 0, 0, 0 / +1, +2, +1, sobel-x rotates 90 degree 
+            // Sobel-y, the value of k(s) are: -1, -2, -1 / 0, 0, 0 / +1, +2, +1, sobel-x rotates 90 degree 
             3'b010:
             begin
                 k0 = -1;
@@ -62,7 +62,7 @@ module kernel_rom(
                 k7 = 2;
                 k8 = 1;
             end
-            //gaussian, the value of k(s) are: 1, 2, 1 / 2, 4, 2 / 1, 2, 1
+            // Gaussian, the value of k(s) are: 1, 2, 1 / 2, 4, 2 / 1, 2, 1
             3'b011:
             begin
                 k0 = 1;
@@ -75,7 +75,7 @@ module kernel_rom(
                 k7 = 2;
                 k8 = 1;
             end
-            //sharpen, the value of k(s) are: 0, -1, 0 / -1, 5, -1 / 0, -1, 0
+            // Sharpen, the value of k(s) are: 0, -1, 0 / -1, 5, -1 / 0, -1, 0
             3'b100:
             begin
                 k0 = 0;
@@ -88,7 +88,7 @@ module kernel_rom(
                 k7 = -1;
                 k8 = 0;
             end
-            //emboss, the value of k(s) are: -2, -1, 0 / -1, +1, +1 / 0, +1, +2
+            // Emboss, the value of k(s) are: -2, -1, 0 / -1, +1, +1 / 0, +1, +2
             3'b101:
             begin
                 k0 = -2;
@@ -101,7 +101,7 @@ module kernel_rom(
                 k7 = 1;
                 k8 = 2;
             end
-            //nothing change, the value of k(s) are all zero
+            // Nothing change, the value of k(s) are all zero
             default:
             begin
                 k0 = 0;

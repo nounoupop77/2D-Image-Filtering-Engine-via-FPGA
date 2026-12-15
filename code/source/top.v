@@ -22,29 +22,29 @@
 
 module top(
     // Clock & Reset
-    input wire clk, // 100 MHz
-    input wire btnC, // Start button for processing
-    input wire btnU, // Reset button (optional)
+    input wire clk,                 // 100 MHz
+    input wire btnC,                // Start button for processing
+    input wire btnU,                // Reset button
     
     // Switches
-    input wire [4:0] sw, // Kernel selection (SW[2:0]) + display mode selection (SW[4:3])
+    input wire [4:0] sw,            // Kernel selection (SW[2:0]) + Display mode selection (SW[4:3])
     
-    // VGA
-    output wire [3:0] vgaRed, // 4-bit color signals to VGA connector
+    // VGA Outputs
+    output wire [3:0] vgaRed,       // 4-bit color signals to VGA connector
     output wire [3:0] vgaGreen,
     output wire [3:0] vgaBlue,
-    output wire hsync, // Horizaontal sync
-    output wire vsync, // Vertical sunc
+    output wire hsync,              // Horizaontal sync
+    output wire vsync,              // Vertical sync
     
-    // 7-segment
-    output wire [6:0] seg, // Display segments
-    output wire [3:0] an, // Digit select (anode)
+    // 7-Segment Display
+    output wire [6:0] seg,          // Display segments
+    output wire [3:0] an,           // Digit select (anode)
     
     // LEDs
-    output wire [4:0] led //FSM state, status
+    output wire [4:0] led           //FSM state, status
     );
     
-    // Debounce
+    // 1. Button Debouncing
     wire start_pulse, reset_pulse;
     wire start_clean, reset_clean;
     
@@ -62,7 +62,8 @@ module top(
         .btn_pulse (reset_pulse)
     );
     
-    reg [2:0] kernel_reg = 3'd1;    // reset value: 001 = Sobel-X, instead of sw
+    // 2. Kernel Selection
+    reg [2:0] kernel_reg = 3'd1;    // reset value: 001 = Sobel-X (default)
     
     // Kernel ROM
     wire signed [7:0] k0,k1,k2,k3,k4,k5,k6,k7,k8;
@@ -74,27 +75,32 @@ module top(
         .k6(k6), .k7(k7), .k8(k8)
     );
     
-    wire we_filt;
+    // 3. Dual Frame Buffers
+    //      - Source Buffer: Holds the original 160x120 image (loaded form image.mem)
+    //      - Filtered Buffer: Receives the convolution result
+    wire        we_filt;
     wire [14:0] addr_src_a, addr_filt_a;
-    wire [7:0] din_filt;
-    wire [7:0] dout_src_a, dout_filt_a;
+    wire [7:0]  din_filt;
+    wire [7:0]  dout_src_a, dout_filt_a;
     wire [14:0] addr_src_b, addr_filt_b;
-    wire [7:0] dout_src_b, dout_filt_b;
+    wire [7:0]  dout_src_b, dout_filt_b;
 
+    // Source Image (read-only during processing)
     frame_buffer #(.INIT_FILE("image.mem")) u_src_buf (
         .clk (clk),
         .a (1'b0),   .addr_a (addr_src_a), .in_a (8'h00), .out_a (dout_src_a),
         .b (1'b0),   .addr_b (addr_src_b), .in_b (8'h00), .out_b (dout_src_b)
     );
     
+    // Filtered Image (witten by the pipeline, read by VGA)
     frame_buffer #(.INIT_FILE("NONE")) u_filt_buf (
         .clk (clk),
         .a (we_filt), .addr_a (addr_filt_a), .in_a (din_filt), .out_a (dout_filt_a),
         .b (1'b0),    .addr_b (addr_filt_b), .in_b (8'h00), .out_b (dout_filt_b)
     );
     
-    // Line Buffer + Convolution Engine
-    wire lb_enable;
+    // 4. Line Buffer + Convolution Engine (the core filter pipline)
+    wire       lb_enable;
     wire [7:0] lb_pixel_in;
     wire [7:0] p00,p01,p02,p10,p11,p12,p20,p21,p22;
     wire window_valid;
@@ -111,7 +117,7 @@ module top(
     );
 
     wire [7:0] conv_out;
-    wire conv_valid;
+    wire       conv_valid;
 
     conv_engine u_conv (
         .clk (clk),
@@ -127,7 +133,10 @@ module top(
         .out_valid (conv_valid)
     );
     
-    // Main Control FSM
+    // 5. Main Control FSM + Address Generation
+    //      - IDLE: Waiting for user to press Start
+    //      - PROCESS: Reading source pixels and wirting filtered pixels
+    //      - DONE: Filtering finished and waiting for the next Start or Reset
     localparam IDLE = 4'd0;
     localparam PROCESS = 4'd1;
     localparam DONE = 4'd2;
@@ -137,31 +146,8 @@ module top(
     reg busy = 0;
     reg done = 0;
     wire in_frame = (state == PROCESS);
-    //reg [14:0] waddr = 15'd161;
-    
-//    // Address generation for processing
-//    assign lb_enable = (state == PROCESS) && (pixel_cnt != 15'd0);
-//    assign lb_pixel_in = dout_src_a;
-    
-//    assign addr_src_a = pixel_cnt;
-    
-//    assign we_filt = conv_valid;
-//    //assign addr_filt_a = (pixel_cnt >= 15'd322) ? (pixel_cnt - 15'd322) : 15'd0;         // Delay compensation (#322 have to be measured and changed)??
-//    //assign addr_filt_a = waddr;
-//    assign din_filt = conv_out;
-    
-//    reg [14:0] a1, a2, a3, a4, a5, a6;
-//    always @(posedge clk) begin
-//        a1 <= addr_src_a;
-//        a2 <= a1;
-//        a3 <= a2;
-//        a4 <= a3;
-//        a5 <= a4;
-//        a6 <= a5;
-//    end
-//    assign addr_filt_a = a6 - 15'd161;  
 
-    // Address generation & Write control (updated part)
+    // Address generation & Write control
     reg [14:0] write_addr  = 0;
     reg        writing     = 0;
     
