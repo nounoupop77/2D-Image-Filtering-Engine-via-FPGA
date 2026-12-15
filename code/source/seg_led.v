@@ -27,7 +27,7 @@ module seg_led(
     input wire  done,
     output reg  [6:0] seg,                          // segment pattern (active low)
     output wire [3:0] an,                           // digit enable (active low)
-    output wire [4:0] led
+    output wire [1:0] led
     );
    
     // Only the least-significant sigit is turned on assign an = 4'b1110;

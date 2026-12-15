@@ -24,10 +24,10 @@ module vga_controller(
     input wire clk,                 // 100 MHz (will generate 25 MHz pixel clock inside)
     input wire rst,
     
-    output reg [14:0] src_addr,     // Address sent to original frame buffer
-    input wire [7:0]  src_data,     // Pixel data from original buffer
-    output reg [14:0] filt_addr,    // Address sent to filtered frame buffer
-    input wire [7:0]  filt_data,    // Pixel data from filtered buffer
+    output reg [14:0] src_addr,     // address sent to original frame buffer
+    input wire [7:0]  src_data,     // pixel data from original buffer
+    output reg [14:0] filt_addr,    // address sent to filtered frame buffer
+    input wire [7:0]  filt_data,    // pixel data from filtered buffer
     
     // Display control
     input wire [1:0] disp_mode,     // 00: original only, 01: filtered only, 10: side-by-side
@@ -107,7 +107,7 @@ module vga_controller(
     
     // Scaled coordinates inside one 320x240 region
     wire [8:0] local_x = left_half ? x[8:0] : (x - 320);
-    wire [8:0] local_y = y[8:0];                                    // Only use top 240 lines
+    wire [8:0] local_y = y[8:0];                                    // only use top 240 lines
     
     // Map to 160x120 original coordinates (scale / 2)
     wire [7:0] img_x = local_x[8:1];                                // 0-159
@@ -133,7 +133,7 @@ module vga_controller(
     always @(posedge clk) begin
         if (pix_clk) begin
             if (!active || !in_image) begin
-                pixel <= 8'd0;                      // Black border
+                pixel <= 8'd0;                      // black border
             end else begin
                 case (disp_mode)
                     2'b00: pixel <= left_half ? src_data  : filt_data;  // origianl pic and result

@@ -41,7 +41,7 @@ module top(
     output wire [3:0] an,           // Digit select (anode)
     
     // LEDs
-    output wire [4:0] led           //FSM state, status
+    output wire [1:0] led           //FSM state, status
     );
     
     // 1. Button Debouncing
@@ -240,10 +240,9 @@ module top(
         .kernel_index(kernel_reg),
         .busy (busy),
         .done (done),
-        //.fsm_state (state),
         .seg (seg),
         .an (an),
-        .led (led[4:0])
+        .led (led[1:0])
     );
     
 endmodule
