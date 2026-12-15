@@ -23,14 +23,14 @@
 module frame_buffer #(parameter INIT_FILE = "NONE")(
     input wire clk,
     // Port A
-    input  wire a,                      // write enable for port A (open port a or not)
-    input  wire [14:0] addr_a,          // address (0 - 19199)
-    input  wire [7:0] in_a,             // data to write
+    input wire a,                       // write enable for port A (open port a or not)
+    input wire [14:0] addr_a,           // address (0 - 19199)
+    input wire [7:0] in_a,              // data to write
     output reg [7:0] out_a,             // data read (1-cycle latency)
     // Port B
-    input  wire b,                      // write enable for port B (open port b or not)
-    input  wire [14:0] addr_b,      
-    input  wire [7:0] in_b,
+    input wire b,                       // write enable for port B (open port b or not)
+    input wire [14:0] addr_b,      
+    input wire [7:0] in_b,
     output reg [7:0] out_b
 );
 

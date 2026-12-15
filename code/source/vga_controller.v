@@ -25,9 +25,9 @@ module vga_controller(
     input wire rst,
     
     output reg [14:0] src_addr,     // address sent to original frame buffer
-    input wire [7:0]  src_data,     // pixel data from original buffer
+    input wire [7:0] src_data,      // pixel data from original buffer
     output reg [14:0] filt_addr,    // address sent to filtered frame buffer
-    input wire [7:0]  filt_data,    // pixel data from filtered buffer
+    input wire [7:0] filt_data,     // pixel data from filtered buffer
     
     // Display control
     input wire [1:0] disp_mode,     // 00: original only, 01: filtered only, 10: side-by-side
@@ -36,8 +36,8 @@ module vga_controller(
     output reg [3:0] vga_r,
     output reg [3:0] vga_g, 
     output reg [3:0] vga_b,
-    output reg       hsync,
-    output reg       vsync
+    output reg hsync,
+    output reg vsync
     );
     
     // 1. Generate 25 MHz pixel clock

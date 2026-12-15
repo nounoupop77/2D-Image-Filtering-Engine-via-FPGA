@@ -21,7 +21,7 @@
 
 
 module kernel_rom(
-    input [2:0]             kernel_index,
+    input [2:0] kernel_index,
     output reg signed [7:0] k0,
     output reg signed [7:0] k1,
     output reg signed [7:0] k2,

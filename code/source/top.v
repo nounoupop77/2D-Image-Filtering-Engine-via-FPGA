@@ -78,7 +78,7 @@ module top(
     // 3. Dual Frame Buffers
     //      - Source Buffer: Holds the original 160x120 image (loaded form image.mem)
     //      - Filtered Buffer: Receives the convolution result
-    wire        we_filt;
+    wire we_filt;
     wire [14:0] addr_src_a, addr_filt_a;
     wire [7:0]  din_filt;
     wire [7:0]  dout_src_a, dout_filt_a;
@@ -88,19 +88,19 @@ module top(
     // Source Image (read-only during processing)
     frame_buffer #(.INIT_FILE("image.mem")) u_src_buf (
         .clk (clk),
-        .a (1'b0),   .addr_a (addr_src_a), .in_a (8'h00), .out_a (dout_src_a),
-        .b (1'b0),   .addr_b (addr_src_b), .in_b (8'h00), .out_b (dout_src_b)
+        .a (1'b0), .addr_a (addr_src_a), .in_a (8'h00), .out_a (dout_src_a),
+        .b (1'b0), .addr_b (addr_src_b), .in_b (8'h00), .out_b (dout_src_b)
     );
     
     // Filtered Image (witten by the pipeline, read by VGA)
     frame_buffer #(.INIT_FILE("NONE")) u_filt_buf (
         .clk (clk),
         .a (we_filt), .addr_a (addr_filt_a), .in_a (din_filt), .out_a (dout_filt_a),
-        .b (1'b0),    .addr_b (addr_filt_b), .in_b (8'h00), .out_b (dout_filt_b)
+        .b (1'b0), .addr_b (addr_filt_b), .in_b (8'h00), .out_b (dout_filt_b)
     );
     
     // 4. Line Buffer + Convolution Engine (the core filter pipline)
-    wire       lb_enable;
+    wire lb_enable;
     wire [7:0] lb_pixel_in;
     wire [7:0] p00,p01,p02,p10,p11,p12,p20,p21,p22;
     wire window_valid;
@@ -117,7 +117,7 @@ module top(
     );
 
     wire [7:0] conv_out;
-    wire       conv_valid;
+    wire conv_valid;
 
     conv_engine u_conv (
         .clk (clk),
@@ -125,9 +125,9 @@ module top(
         .p00 (p00), .p01 (p01), .p02 (p02),
         .p10 (p10), .p11 (p11), .p12 (p12),
         .p20 (p20), .p21 (p21), .p22 (p22),
-        .k00(k0),  .k01(k1),  .k02(k2),
-        .k10(k3),  .k11(k4),  .k12(k5),
-        .k20(k6),  .k21(k7),  .k22(k8),
+        .k00(k0), .k01(k1), .k02(k2),
+        .k10(k3), .k11(k4), .k12(k5),
+        .k20(k6), .k21(k7), .k22(k8),
         .kernel_sel(kernel_reg),
         .pixel_out (conv_out),
         .out_valid (conv_valid)
@@ -149,26 +149,26 @@ module top(
 
     // Address generation & Write control
     reg [14:0] write_addr  = 0;
-    reg        writing     = 0;
+    reg writing     = 0;
     
-    assign lb_enable   = (state == PROCESS);
+    assign lb_enable = (state == PROCESS);
     assign lb_pixel_in = dout_src_a;
-    assign addr_src_a  = pixel_cnt;
+    assign addr_src_a = pixel_cnt;
     
-    assign we_filt     = conv_valid && writing;
+    assign we_filt = conv_valid && writing;
     assign addr_filt_a = write_addr;
-    assign din_filt    = conv_out;
+    assign din_filt = conv_out;
     
     // Write address control
     always @(posedge clk) begin
         if (reset_pulse || start_pulse) begin
             write_addr <= 0;
-            writing    <= 0;
+            writing <= 0;
         end
         else if (conv_valid) begin
             if (!writing) begin
                 // First valid pixel: enable writing and stay at address 0
-                writing    <= 1;
+                writing <= 1;
                 write_addr <= 0;
             end
             else if (write_addr < 15'd19199) begin

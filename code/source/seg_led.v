@@ -21,11 +21,11 @@
 
 
 module seg_led(
-    input wire  clk,
-    input wire  [2:0] kernel_index,
-    input wire  busy,
-    input wire  done,
-    output reg  [6:0] seg,                          // segment pattern (active low)
+    input wire clk,
+    input wire [2:0] kernel_index,
+    input wire busy,
+    input wire done,
+    output reg [6:0] seg,                           // segment pattern (active low)
     output wire [3:0] an,                           // digit enable (active low)
     output wire [1:0] led
     );

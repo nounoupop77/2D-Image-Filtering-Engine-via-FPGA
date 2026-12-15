@@ -38,7 +38,7 @@ module conv_engine(
     input wire [2:0] kernel_sel,
     
     output reg [7:0] pixel_out,                     // final filtered 8-bit pixel (after multiply-add + saturation)
-    output reg       out_valid                      // high when oixel_out is valid)
+    output reg out_valid                            // high when oixel_out is valid)
     );
     
     // Intermediate sum (wider bit width)
