@@ -21,10 +21,10 @@
 
 
 module debounce #(
-    parameter DEBOUNCE_LIMIT = 100000000)(          // frequency = 100M Hz, clock cycle = 10 ns, 10 ms is an empirical value for a button, there are 0.01*100M = 1000000 beat 
-    input wire clk,
-    input wire btn_in,                              // initial asynchronous signal
-    output reg btn_pulse,                           // clean 1-cycle pulse on rising edge
+    parameter DEBOUNCE_LIMIT = 1000000)(            // frequency = 100M Hz, clock cycle = 10 ns, 10 ms is an empirical value for a button, there are 0.01*100M = 1000000 beat 
+    input wire  clk,
+    input wire  btn_in,                             // initial asynchronous signal
+    output reg  btn_pulse,                          // clean 1-cycle pulse on rising edge
     output wire btn_clean                           // clean stable level
     );
     

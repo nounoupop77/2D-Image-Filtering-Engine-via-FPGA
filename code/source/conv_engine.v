@@ -38,7 +38,7 @@ module conv_engine(
     input wire [2:0] kernel_sel,
     
     output reg [7:0] pixel_out,                     // final filtered 8-bit pixel (after multiply-add + saturation)
-    output reg out_valid                            // high when oixel_out is valid)
+    output reg       out_valid                            // high when oixel_out is valid)
     );
     
     // Intermediate sum (wider bit width)
@@ -65,8 +65,8 @@ module conv_engine(
         // Normalization: must match the kernel ROM SW table
         // (001=Sobel-X, 010=Sobel-Y, 011=Gaussian, 100=Sharpen, 101=Emboss, 101~111: default all-zero kernel)
         case (kernel_sel)
-            3'd3: sum_norm <= sum >>> 4;                // gaussian: coefficient sum = 16 -> shift right 4
-            default: sum_norm <= sum;                   // others: no division
+            3'd3: sum_norm <= sum >>> 4;                // Gaussian: coefficient sum = 16 -> shift right 4
+            default: sum_norm <= sum;                   // Others: no division
         endcase
     end
     
